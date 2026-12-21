@@ -3,9 +3,10 @@
 import {
   main, esc, alertBox, render, api, local, getProfile, setProfile, clearProfileCache, announce,
   fieldError, describedBy, invalid, errorSummary, focusFirstError, busy, showError, formatPhone,
-  parseHash, every, statusBadge, NetworkError, formatTime, vibrate, SENT_BUZZ, focusHeading,
+  persona, parseHash, every, statusBadge, NetworkError, formatTime, vibrate, SENT_BUZZ, focusHeading,
 } from './core.js';
 import { holdToSend } from './hold.js';
+import { PERSONAS } from '../shared/personas.js';
 
 // Where setup goes when it's done: the plan, the walk-home timer or home.
 export function startSetup(after) {
@@ -13,7 +14,7 @@ export function startSetup(after) {
   location.hash = '#/setup/age';
 }
 function finishSetup() {
-  const after = local.after() || '#/';
+  const after = local.after() || '#/home';
   local.setAfter(null);
   location.hash = after;
 }
@@ -306,7 +307,7 @@ export function practiceScreen() {
 
 export async function contactsScreen() {
   const p = await getProfile({ fresh: true });
-  if (!p) { location.hash = '#/'; return; }
+  if (!p) { location.hash = '#/home'; return; }
   render(`
     <h1>Trusted contacts</h1>
     <p class="lede">We only text people who said yes. We never tell you why someone said no or stopped.</p>
@@ -318,10 +319,13 @@ export async function contactsScreen() {
 
 export async function addContactScreen(errors = {}, values = null) {
   const p = await getProfile();
-  if (!p) { location.hash = '#/'; return; }
+  if (!p) { location.hash = '#/home'; return; }
   const { query } = parseHash();
   const v = values || { kind: query.kind || (p.under18 ? 'adult' : 'adult'), nickname: p.name || '' };
   if (!values) {
+    // A persona's form comes filled in, so nobody types a real person's number.
+    const sample = PERSONAS[persona()]?.suggest?.[v.kind];
+    if (sample && !p.contacts.some((c) => c.name === sample.name)) Object.assign(v, sample);
     try { const r = await api('/api/words/suggest', { method: 'POST', body: { not: p.contacts.map((c) => c.word) } }); v.word = r.data.word; } catch { v.word = ''; }
   }
   const friend = v.kind === 'friend';

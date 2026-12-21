@@ -2,6 +2,7 @@
 // and what the phone keeps in local storage.
 import { MINUTE } from '../shared/stages.js';
 import { hasCoords, textCoords } from '../shared/coords.js';
+import { PERSONAS } from '../shared/personas.js';
 
 export const main = document.getElementById('main');
 const announcer = document.getElementById('announcer');
@@ -74,11 +75,30 @@ export function focusHeading() {
 // ---------- What the phone keeps ----------
 
 const KEYS = {
-  trip: 'dueBack.trip', trips: 'dueBack.trips', profile: 'dueBack.profile', pending: 'dueBack.pending',
-  sms: 'dueBack.sms', profileCopy: 'dueBack.profileCopy', noSignal: 'dueBack.noSignal', after: 'dueBack.afterSetup', draft: 'dueBack.draft',
+  trip: 'trip', trips: 'trips', profile: 'profile', pending: 'pending', sms: 'sms', profileCopy: 'profileCopy',
+  noSignal: 'noSignal', after: 'afterSetup', draft: 'draft', responder: 'responderSignedIn',
 };
-const read = (k, store = localStorage) => { try { return JSON.parse(store.getItem(k)); } catch { return null; } };
-const write = (k, v, store = localStorage) => (v === null || v === undefined ? store.removeItem(k) : store.setItem(k, JSON.stringify(v)));
+// The persona being tried, or null for the visitor's own data. Each persona
+// has its own set of keys ("dueBack.hiker.trip"), so none of them can
+// overwrite a visitor's own trip ("dueBack.trip"). The tab remembers its
+// persona; a new tab starts with the last one used.
+const PERSONA = 'dueBack.persona';
+let current = (sessionStorage.getItem(PERSONA) ?? localStorage.getItem(PERSONA)) || null;
+if (current && !Object.hasOwn(PERSONAS, current)) current = null;
+export const persona = () => current;
+export function setPersona(key) {
+  current = key;
+  sessionStorage.setItem(PERSONA, key || '');
+  localStorage.setItem(PERSONA, key || '');
+  clearProfileCache();
+}
+const fullKey = (k, who = current) => `dueBack.${who ? `${who}.` : ''}${k}`;
+const read = (k, store = localStorage, who = current) => { try { return JSON.parse(store.getItem(fullKey(k, who))); } catch { return null; } };
+const write = (k, v, store = localStorage) => (v === null || v === undefined ? store.removeItem(fullKey(k)) : store.setItem(fullKey(k), JSON.stringify(v)));
+// What a persona (or the visitor, with null) has on this phone.
+export const peek = (who) => ({
+  profile: read(KEYS.profile, localStorage, who), trip: read(KEYS.trip, localStorage, who), pending: read(KEYS.pending, localStorage, who),
+});
 
 export const local = {
   trip: () => read(KEYS.trip),
@@ -111,7 +131,9 @@ export const local = {
   setAfter: (v) => write(KEYS.after, v, sessionStorage),
   draft: () => read(KEYS.draft, sessionStorage) || {},
   setDraft: (d) => write(KEYS.draft, d, sessionStorage),
-  clearAll: () => { for (const k of Object.values(KEYS)) { localStorage.removeItem(k); sessionStorage.removeItem(k); } },
+  responderSignedIn: () => read(KEYS.responder, sessionStorage) === 1,
+  setResponderSignedIn: (v) => write(KEYS.responder, v ? 1 : null, sessionStorage),
+  clearAll: () => { for (const k of Object.values(KEYS)) { write(k, null); write(k, null, sessionStorage); } },
 };
 
 // ---------- API ----------

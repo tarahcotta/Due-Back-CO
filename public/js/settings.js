@@ -168,7 +168,7 @@ export async function settingsScreen() {
     </ul>
     ${practiceTools()}
     <p class="small secondary">Due Back is a speculative design concept, not affiliated with the State of Colorado.</p>
-    <div class="footer-links"><a href="#/">Back to the start screen</a></div>
+    <div class="footer-links"><a href="#/home">Go to your trips</a></div>
   `, 'Settings');
   bindPracticeTools();
 }

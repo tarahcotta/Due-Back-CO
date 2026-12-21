@@ -2,14 +2,13 @@
 // coordinator would see. It only ever shows trips made on this phone,
 // because there are no real responders and no real accounts.
 import {
-  main, esc, alertBox, render, api, local, config, announce, busy, showError, formatTime, formatDuration, focusHeading,
+  main, esc, alertBox, render, api, local, config, announce, busy, showError, formatTime, formatDuration, focusHeading, persona,
 } from './core.js';
 import { hasCoords, startLabel, describeSpot } from '../shared/coords.js';
 
-const SIGNED_IN = 'dueBack.responderSignedIn';
-const signedIn = () => sessionStorage.getItem(SIGNED_IN) === '1';
+const signedIn = () => local.responderSignedIn();
 
-const banner = () => alertBox('warning', 'Simulation', 'This is what a county responder would see. Nobody at search and rescue or 911 was contacted. It only shows trips made on this phone.');
+const banner = () => alertBox('warning', 'Simulation', `This is what a county responder would see. Nobody at search and rescue or 911 was contacted. ${persona() === 'responder' ? 'The people and trips are made up.' : 'It only shows trips made on this phone.'}`);
 const header = (county) => `<p class="console-head"><span class="console-brand">Due Back · Responder view</span><span class="secondary">${esc(county ? `${county} County Sheriff's Office` : 'County sheriff\'s office')} · search and rescue coordinator</span></p>`;
 
 export function responderSignIn() {
@@ -30,7 +29,7 @@ export function responderSignIn() {
   `, 'Responder sign in');
   main.querySelector('#signin').addEventListener('submit', async (e) => {
     e.preventDefault();
-    sessionStorage.setItem(SIGNED_IN, '1');
+    local.setResponderSignedIn(true);
     announce('Signed in.');
     const id = location.hash.split('/')[2];
     await (id ? packetScreen(id.split('?')[0]) : responderScreen());
@@ -73,9 +72,9 @@ export async function responderScreen() {
     ${open.length ? `<ul class="list">${open.map(row).join('')}</ul>` : '<p class="secondary">No open alerts. A trip shows up here at step 5, or as soon as someone sends silent help.</p>'}
     ${safe.length ? `<h2>Checked in after hand-off · ${safe.length}</h2><ul class="list">${safe.map(row).join('')}</ul>` : ''}
     ${waiting.length ? `<h2>Not handed over</h2><p class="secondary small">${waiting.length} ${waiting.length === 1 ? 'trip on this phone is' : 'trips on this phone are'} running. Responders see nothing until step 5 or silent help.</p>` : ''}
-    <div class="footer-links"><a href="#/">Back to the app</a><button type="button" class="link-btn" id="out">Sign out</button></div>
+    <div class="footer-links"><a href="#/">Back to the start screen</a><button type="button" class="link-btn" id="out">Sign out</button></div>
   `, 'Responder console');
-  main.querySelector('#out').addEventListener('click', () => { sessionStorage.removeItem(SIGNED_IN); location.hash = '#/'; });
+  main.querySelector('#out').addEventListener('click', () => { local.setResponderSignedIn(false); location.hash = '#/'; });
 }
 
 export async function packetScreen(id, { closed = null } = {}) {

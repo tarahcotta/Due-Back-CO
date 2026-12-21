@@ -75,7 +75,7 @@ export async function messagesScreen() {
     </form>
     <h2>Messages</h2>
     ${html || '<p class="secondary">Nothing sent yet.</p>'}
-    <div class="footer-links"><a href="#/trip">Back to your trip</a><a href="#/">Go to the start screen</a></div>
+    <div class="footer-links"><a href="#/trip">Back to your trip</a><a href="#/home">Go to your trips</a></div>
   `, 'Simulated texts');
   const form = main.querySelector('#reply');
   form.addEventListener('submit', async (e) => {

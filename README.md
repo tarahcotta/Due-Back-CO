@@ -52,6 +52,10 @@ Open questions:
 
 Live at [duebackco.org](https://www.duebackco.org). A web app you can install on a phone. It runs every flow in the design, with all texts, calls and responder hand-offs simulated.
 
+**The start screen**
+
+Visitors pick one of the four personas and go through that person's flow with made-up details already filled in. Every other screen has a "Back to the start screen" link, including discreet mode. "Use it as yourself" starts the full first-run setup instead. Each persona's data is kept apart from the visitor's own, so trying one never touches a real plan on the same phone. The personas and their sample details are in `public/shared/personas.js`.
+
 **Planning and the trip**
 
 1. **First run.** "Are you under 18?", your name and number (checked with a 6-digit code), someone to tell first, and a practice of the silent-help buzz. No account: a random key stays on the phone.

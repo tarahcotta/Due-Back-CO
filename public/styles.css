@@ -53,6 +53,17 @@ summary:focus-visible, textarea:focus-visible {
 .brand { font-weight: 600; color: var(--text-primary); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .help-link { font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; padding: 0 var(--spacing-xs); }
 
+/* Who you're trying it as, and the way back to the start screen */
+.start-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--spacing-lg);
+  max-width: 560px; margin: 0 auto; padding: 0 var(--spacing-lg);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 14px; line-height: 20px;
+}
+.start-bar[hidden] { display: none; }
+.start-bar a { min-height: 44px; display: inline-flex; align-items: center; }
+#trying-as:not(:empty) { padding: var(--spacing-xs) 0; }
+
 /* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--size-control-gap);
@@ -284,7 +295,7 @@ dl.details.stacked dd:last-child { margin-bottom: 0; }
 .toggle-row:last-child { margin-bottom: 0; }
 
 /* Discreet mode: looks like a plain timer, no Due Back name on screen */
-body.discreet .brand, body.discreet .help-link, body.discreet .poc-banner, body.discreet .site-footer { visibility: hidden; }
+body.discreet .brand, body.discreet .help-link, body.discreet .poc-banner, body.discreet .site-footer, body.discreet #trying-as { visibility: hidden; }
 .discreet-screen { text-align: center; padding-top: var(--spacing-2xl); }
 .timer-digits {
   --p: 0; display: block; width: 100%; background: none; border: 0; padding: var(--spacing-xl) 0; cursor: pointer;
@@ -304,9 +315,10 @@ body.discreet .brand, body.discreet .help-link, body.discreet .poc-banner, body.
 .bubble-meta { color: var(--text-secondary); margin-bottom: var(--spacing-xs) !important; }
 .chat-form { margin-bottom: var(--spacing-lg); }
 
-/* Sticker picker */
+/* Sticker picker, and the persona picker on the start screen */
 .sticker-list { list-style: none; padding: 0; margin: 0 0 var(--spacing-lg); display: grid; gap: var(--spacing-md); }
 .sticker { display: flex; gap: var(--spacing-lg); align-items: flex-start; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--spacing-lg); }
+.sticker h3 { color: var(--text-primary); }
 .sticker p { margin: var(--spacing-xs) 0 var(--spacing-md); }
 .sticker-letter {
   flex: none; width: 48px; height: 48px; display: grid; place-items: center; margin: 0 !important;
@@ -315,7 +327,7 @@ body.discreet .brand, body.discreet .help-link, body.discreet .poc-banner, body.
 .web-plan { border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: var(--spacing-lg); }
 
 /* Responder console: wider, desktop first */
-body.console main, body.console .topbar, body.console .site-footer { max-width: 960px; }
+body.console main, body.console .topbar, body.console .start-bar, body.console .site-footer { max-width: 960px; }
 body.console .help-link { visibility: hidden; }
 .console-head { max-width: none; display: flex; flex-wrap: wrap; gap: var(--spacing-sm) var(--spacing-lg); justify-content: space-between; font-size: 14px; line-height: 20px; border-bottom: 1px solid var(--border-subtle); padding-bottom: var(--spacing-sm); margin: 0 0 var(--spacing-lg); }
 .console-brand { font-weight: 600; }
