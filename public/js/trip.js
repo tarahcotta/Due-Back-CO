@@ -416,7 +416,7 @@ export async function cancelScreen() {
       local.forgetTrip();
       local.dropTrip(r.ref.id);
       announce('Trip cancelled and plan deleted.');
-      location.hash = '#/';
+      location.hash = '#/home';
     } catch (err) { showError(main.querySelector('#action-error'), err); }
   }));
 }
@@ -473,7 +473,7 @@ function scheduledView(t, ref) {
       <a class="btn btn-secondary btn-block" href="#/trip/cancel">Plans changed, cancel trip</a>
       ${t.contacts.some((c) => c.status === 'yes' && c.kind === 'adult') ? `<a class="btn btn-secondary btn-block" href="#/trip/backup">Send my plan to ${esc(t.contacts.find((c) => c.status === 'yes' && c.kind === 'adult').name)}</a>` : ''}
     </div>
-    <div class="footer-links"><a href="#/">Go to the start screen</a></div>
+    <div class="footer-links"><a href="#/home">Go to your trips</a></div>
     </div>
   `, 'Trip scheduled');
   // Show the trip as soon as the clock starts.
@@ -531,7 +531,7 @@ function notStartedView() {
   main.querySelector('#copy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(text); announce('Plan copied.'); } catch { announce('Copy didn\'t work.'); }
   });
-  main.querySelector('#discard').addEventListener('click', () => { local.setPending(null); location.hash = '#/'; });
+  main.querySelector('#discard').addEventListener('click', () => { local.setPending(null); location.hash = '#/home'; });
 }
 
 // ---------- Checked in ----------
@@ -557,7 +557,7 @@ function safeView(t, ref) {
     </div>
     <div id="action-error"></div>
     <div id="save-box"></div>
-    <div class="footer-links"><a href="#/">Go to the start screen</a><a href="#/messages">See the simulated texts</a></div>
+    <div class="footer-links"><a href="#/home">Go to your trips</a><a href="#/messages">See the simulated texts</a></div>
   `, 'Welcome back');
   const clientAt = Date.now();
   const update = () => {
@@ -593,7 +593,7 @@ async function saveOffer(t) {
       } });
       if (status === 400) { box.innerHTML = alertBox('warning', 'Not saved', esc(Object.values(data.fields)[0])); return; }
       clearProfileCache();
-      box.innerHTML = alertBox('success', 'Saved', 'Find it on the start screen and in Settings, Saved trips.');
+      box.innerHTML = alertBox('success', 'Saved', 'Find it under Your trips and in Settings, Saved trips.');
       announce('Trip saved for next time.');
     } catch (err) { showError(box, err); }
   }));

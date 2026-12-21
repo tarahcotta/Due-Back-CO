@@ -325,7 +325,7 @@ export async function walkScreen(errors = {}) {
       ${aboutYou(p)}
       <div class="stack">
         <button type="submit" class="btn btn-primary btn-block btn-large">Review timer</button>
-        <a class="btn btn-secondary btn-block" href="#/">Cancel</a>
+        <a class="btn btn-secondary btn-block" href="#/home">Cancel</a>
       </div>
     </form>
   `, 'Walk-home timer');

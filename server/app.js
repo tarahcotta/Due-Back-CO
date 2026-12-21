@@ -12,6 +12,7 @@ import {
   addContact, shareInvite, resendInvite, removeContact, contactInbound, saveTrip,
   deleteSaved, deleteProfile, CaseOpenError, suggestWord, checkWord, inviteText,
 } from './profiles.js';
+import { createPersona } from './personas.js';
 import { createSession, loadSession, webPlan, inbound, contactInbound as smsContactInbound, sessionView } from './sms.js';
 import { hikerTexts, DUE_BACK_NUMBER } from './messages.js';
 import { TRAILHEADS } from './trailheads.js';
@@ -129,9 +130,10 @@ async function api(store, req, res, path, parts, now) {
   // ---- Profile ----
   if (path === '/api/profile') {
     if (POST) {
-      const { profile: p, token } = await createProfile(store, body, now);
+      const { profile: p, token, trip } = body.persona
+        ? await createPersona(store, body.persona, body, now) : await createProfile(store, body, now);
       const view = await publicProfile(store, p, now);
-      return json(res, 201, { key: `${p.id}.${token}`, profile: view });
+      return json(res, 201, { key: `${p.id}.${token}`, profile: view, ...(trip ? { trip } : {}) });
     }
     if (!needProfile()) return;
     return sendProfile();

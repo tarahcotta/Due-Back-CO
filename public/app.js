@@ -18,6 +18,7 @@ import {
 } from './js/settings.js';
 import { messagesScreen, stickerScreen, stickerWebScreen, stickerChatScreen } from './js/texts.js';
 import { responderScreen, packetScreen } from './js/responder.js';
+import { startScreen, updateBar } from './js/start.js';
 
 loadStatic();
 
@@ -42,7 +43,8 @@ function helpScreen() {
 // ---------- Router ----------
 
 const ROUTES = {
-  '': homeScreen,
+  '': startScreen,
+  home: homeScreen,
   plan: planScreen,
   walk: walkScreen,
   review: reviewScreen,
@@ -82,7 +84,7 @@ function screenFor(parts) {
   if (parts[0] === 'contacts' && parts[1] && parts[2] === 'share') return () => shareScreen(parts[1]);
   if (parts[0] === 'contacts' && parts[1]) return () => contactScreen(parts[1]);
   if (parts[0] === 'responder' && parts[1]) return () => packetScreen(parts[1]);
-  return homeScreen;
+  return startScreen;
 }
 
 // Screens that follow a trip, and redraw when it changes.
@@ -100,6 +102,7 @@ export async function route({ keepFocus = false } = {}) {
   const { parts } = parseHash();
   const key = parts.join('/');
   if (isNewScreen) for (const c of CHROME) document.body.classList.remove(c);
+  updateBar(screenFor(parts) === startScreen);
   document.body.classList.toggle('no-signal', local.noSignal());
   const pending = (key === 'plan' || key === 'walk') && takePendingErrors();
   const active = document.activeElement?.id;
